@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School Canteen Pre-Order</title>
+    <style>
+        * {
+            margin: 1px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Order Form</h1>
+    <form>
+        <label for="name">Full Name:</label>
+        <input type="text" id="name" required><br>
+
+        <label for="gradeSection">Grade and Section:</label>
+        <input type="text" id="gradeSection" required><br><br>
+
+        <label for="menu">Menu Option:</label>
+        <select id="menu">
+            <option value="Chicken meal">Chicken meal</option>
+            <option value="Pork meal">Pork meal</option>
+            <option value="Beef meal">Beef meal</option>
+        </select><br>
+
+        <label for="quantity">Quantity (max of 5):</label>
+        <select id="quantity">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+        </select><br><br>
+
+        <label for="clientType">Client Type:</label>
+        <select id="clientType">
+            <option value="Student">Student</option>
+            <option value="Faculty/Staff">Faculty/Staff</option>
+        </select><br><br>
+
+        <button type="button" onclick="printReceipt()">Place Order</button>
+    </form><br>
+    <div id="receipt"></div>
+
+    <script>
+        function printReceipt() {
+            let name = document.getElementById("name").value.trim();
+            let gradeSection = document.getElementById("gradeSection").value.trim();
+            let menu = document.getElementById("menu").value;
+            let quantity = parseInt(document.getElementById("quantity").value);
+            let clientType = document.getElementById("clientType").value;
+
+            if (!name || !gradeSection || isNaN(quantity) || quantity < 1) {
+                document.getElementById("receipt").innerHTML = "Please complete all fields correctly.";
+                return false;
+            }
+
+            let subtotal = calculateSubtotal(menu, quantity);
+            if (subtotal === "Item not found") {
+                document.getElementById("receipt").innerHTML = "Item not found";
+                return false;
+            }
+
+            let discount = calculateDiscount(subtotal, clientType);
+            let total = subtotal - discount;
+
+            document.getElementById("receipt").innerHTML =
+                `<h1>ORDER SUMMARY</h2><br>` +
+                `Name: ${name}<br>` +
+                `Grade & Section: ${gradeSection}<br>` +
+                `Order: ${menu} (PHP ${getPrice(menu)})<br>` +
+                `Quantity: ${quantity}<br>` +
+                `Subtotal: PHP ${subtotal}<br>` +
+                `Discount: PHP ${discount}<br>` +
+                `Total: PHP ${total}<br><br>` +
+                `Thank you for your patronage!`;
+        }
+
+        function calculateSubtotal(order, quantity) {
+            let price;
+            switch (order) {
+                case "Chicken meal":
+                    price = 75;
+                    break;
+                case "Pork meal":
+                    price = 85;
+                    break;
+                case "Beef meal":
+                    price = 105;
+                    break;
+                default:
+                    return "Item not found";
+            }
+            return price * quantity;
+        }
+
+        function calculateDiscount(total, custType) {
+            if (custType === "Student") {
+                return total * 0.20;
+            }
+            return 0;
+        }
+
+        function getPrice(order) {
+            switch (order) {
+                case "Chicken meal":
+                    return 75;
+                case "Pork meal":
+                    return 85;
+                case "Beef meal":
+                    return 105;
+                default:
+                    return 0;
+            }
+        }
+    </script>
+</body>
+</html>
